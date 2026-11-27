@@ -15,7 +15,7 @@ For a finite group $G$:
 $$s'(G) = s(G) + |G| - 1 = d(G) + |G|.$$
 Formalized as `GaoNonabelian.GaoNonabelianConjecture` in [`GaoNonabelian/Defs.lean`](GaoNonabelian/Defs.lean).
 
-**Notation:** This repository uses the Open Problem Garden #337 convention ($s(G) = d(G) + 1$ and $s'(G)$). In Geroldinger–Gao–Grynkiewicz–Zhong, $s'(G)$ is written $E(G)$, $s(G)$ denotes the Erdős–Ginzburg–Ziv constant (subsequences of length $\exp(G)$), and $D(G)$ denotes the large Davenport constant ($D(G) = d(G) + 1$ for abelian $G$, while $D(D_n) = 2n > n + 1 = d(D_n) + 1$ for $n \ge 3$).
+**Notation:** This repository uses the Open Problem Garden #337 convention ($s(G) = d(G) + 1$ and $`s'(G)`$). In Geroldinger–Gao–Grynkiewicz–Zhong, $`s'(G)`$ is written $E(G)$, $s(G)$ denotes the Erdős–Ginzburg–Ziv constant (subsequences of length $`\exp(G)`$), and $D(G)$ denotes the large Davenport constant ($D(G) = d(G) + 1$ for abelian $G$, while $D(D_n) = 2n > n + 1 = d(D_n) + 1$ for $n \ge 3$).
 
 ## 2. Verification and Build
 
