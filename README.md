@@ -47,7 +47,7 @@ lake build
 | [`GaoNonabelian/FullCosetBound.lean`](GaoNonabelian/FullCosetBound.lean) | §3 | Abelianization automorphism obstruction and full-coset impossibility |
 | [`GaoNonabelian/DistinctProdPredBound.lean`](GaoNonabelian/DistinctProdPredBound.lean) | §3 | $\lvert\Pi_{\lvert A\rvert-1}(A)\rvert \ge \lvert A\rvert$ outside $D_3$-triples and $\ge \lvert A\rvert - 1$ in general |
 | [`GaoNonabelian/SmallMultiplicity.lean`](GaoNonabelian/SmallMultiplicity.lean) | §4 | $h(S) \le 2$ case, nonabelian Freiman $3/2$-theorem, coset rigidity, $h(S) \le 3$ slack bounds |
-| [`GaoNonabelian/GroupAlgebraGao.lean`](GaoNonabelian/GroupAlgebraGao.lean) | §5 | Group algebra $\mathbb{F}_p[G]$, ordered-sublist Olson bound, index-$p$ lifting, abelian/dihedral/extraspecial/modular $p$-groups |
+| [`GaoNonabelian/GroupAlgebraGao.lean`](GaoNonabelian/GroupAlgebraGao.lean) | §5 | Group algebra $\mathbb{F}_p[G]$, ordered-sublist Olson bound, index-$`p`$ lifting, abelian/dihedral/extraspecial/modular $p$-groups |
 | [`GaoNonabelian/JenningsFiltration.lean`](GaoNonabelian/JenningsFiltration.lean) | §5 | Arbitrary-depth $p$-Jennings filtrations and exact nilpotency index $t(H_{p^3}) = 4p - 3$ |
 | [`GaoNonabelian/GenDihedral.lean`](GaoNonabelian/GenDihedral.lean) | §6 | Generalized dihedral groups $\mathrm{Dih}(A)$, $d(\mathrm{Dih}(A)) = d(A) + 1$, reflection/rotation cases |
 | [`GaoNonabelian/DihedralGroups.lean`](GaoNonabelian/DihedralGroups.lean) | §6 | Twisted-shift reduction, Kemperman proof of $d(D_n) = n$, reflection bounds, $`s'(D_3) = 9`$ |
@@ -68,7 +68,7 @@ lake build
 | $h(S) \le 2$ Zhuang–Gao case | `GaoNonabelian.gao_of_max_count_le_two` | [`SmallMultiplicity.lean`](GaoNonabelian/SmallMultiplicity.lean) |
 | Nonabelian Freiman $3/2$-theorem | `GaoNonabelian.freiman_three_halves_nonabelian` | [`SmallMultiplicity.lean`](GaoNonabelian/SmallMultiplicity.lean) |
 | $h(S) \le 3$ bounds ($\lvert A_3\rvert \le d(G) + t$, $\lvert G\rvert \le 2d(G) + 2$, index-$2$ cosets) | `GaoNonabelian.gao_of_max_count_le_three_of_card_three_le_d`, `gao_of_max_count_le_three_of_card_three_le_add_slack`, `gao_of_max_count_le_three_of_subset_index_two_coset` | [`SmallMultiplicity.lean`](GaoNonabelian/SmallMultiplicity.lean) |
-| Ordered-sublist Olson bound & index-$p$ lifting | `GaoNonabelian.ordered_productOne_of_aug_prod_zero`, `augNilpotent_index_p_step` | [`GroupAlgebraGao.lean`](GaoNonabelian/GroupAlgebraGao.lean) |
+| Ordered-sublist Olson bound & index-$`p`$ lifting | `GaoNonabelian.ordered_productOne_of_aug_prod_zero`, `augNilpotent_index_p_step` | [`GroupAlgebraGao.lean`](GaoNonabelian/GroupAlgebraGao.lean) |
 | Abelian, $\mathrm{Dih}_2$, extraspecial $2_{\pm}^{1+2(k+1)}$, modular $M_{p^{m+3}}$ cases | `GaoNonabelian.gao_theorem_fin_pi_zmod_pow`, `gao_theorem_genDihedral_twoGroup`, `gao_theorem_extraspecial2Plus`, `gao_theorem_extraspecial2Minus`, `gao_theorem_modularPGroup` | [`GroupAlgebraGao.lean`](GaoNonabelian/GroupAlgebraGao.lean) |
 | Arbitrary-depth Jennings filtration nilpotency | `GaoNonabelian.augNilpotent_of_isJenningsSeries`, `sPrimeConst_le_of_isJenningsSeries` | [`JenningsFiltration.lean`](GaoNonabelian/JenningsFiltration.lean) |
 | Exact Heisenberg nilpotency $t(H_{p^3}) = 4p - 3$ | `GaoNonabelian.augNilpotent_heisenbergPGroup`, `not_augNilpotent_heisenbergPGroup_pred` | [`JenningsFiltration.lean`](GaoNonabelian/JenningsFiltration.lean) |
@@ -77,3 +77,4 @@ lake build
 | Alternating group $A_4$ ($d = 4$, $s_6 \le 10$, $`s' = 16`$) | `GaoNonabelian.smallDavenport_A4`, `s6_A4`, `sPrimeConst_A4`, `gao_theorem_A4` | [`AlternatingFour.lean`](GaoNonabelian/AlternatingFour.lean) |
 | Involution-bound & exponent-$3$ cases ($h \le 3$) | `GaoNonabelian.gao_of_max_count_le_three_of_mem_center_of_involution_bound`, `gao_of_pair_free_exponent_three` | [`BlockInterleaving.lean`](GaoNonabelian/BlockInterleaving.lean), [`PairFreeAndLargeCenter.lean`](GaoNonabelian/PairFreeAndLargeCenter.lean) |
 | Minimal-counterexample reduction & $h \le 3$ bounds | `GaoNonabelian.gao_conjecture_iff_minimalUncoveredPair`, `minimalUncoveredPair_structural_bounds` | [`MinimalCounterexample.lean`](GaoNonabelian/MinimalCounterexample.lean) |
+````[cite: 331]
