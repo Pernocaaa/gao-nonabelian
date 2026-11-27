@@ -1,5 +1,5 @@
 # Nonabelian Zhuang–Gao Conjecture in Lean 4
-[![DOI](https://zenodo.org/badge/github/1473838269.svg)](https://doi.org/10.5281/zenodo.24574343)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24574343.svg)](https://doi.org/10.5281/zenodo.24574343)
 
 Lean 4 formalization (Mathlib `v4.36.0`) of results on the nonabelian Zhuang–Gao conjecture.
 
