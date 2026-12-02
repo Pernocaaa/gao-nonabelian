@@ -3,6 +3,7 @@ import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.Group
 
 /-!
@@ -56,6 +57,12 @@ theorem isProductOne_replicate_card {H : Type*} [Group H] [Fintype H] (g : H) :
   refine ⟨List.replicate (Fintype.card H) g, ?_, ?_⟩
   · simp only [Multiset.coe_replicate]
   · simp only [List.prod_replicate, pow_card_eq_one]
+
+theorem isProductOne_replicate_of_pow_eq_one {g : G} {k : ℕ} (hk : g ^ k = 1) :
+    IsProductOne (Multiset.replicate k g) := by
+  refine ⟨List.replicate k g, ?_, ?_⟩
+  · simp only [Multiset.coe_replicate]
+  · simp only [List.prod_replicate, hk]
 
 private theorem list_filter_ne_one_prod [DecidableEq G] (L : List G) :
     (L.filter (· ≠ 1)).prod = L.prod := by
@@ -245,6 +252,68 @@ theorem exists_len_card_productOne_of_card_ge [Fintype G] [DecidableEq G] {S : M
   rw [hsum, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hle
   omega
 
+/-- Every multiset of size at least `|G| * (k - 1) + 1` has a product-one submultiset of size `k`
+when `∀ g : G, g ^ k = 1`. -/
+theorem exists_len_productOne_of_pow_eq_one [Fintype G] [DecidableEq G] {k : ℕ}
+    (hk : ∀ g : G, g ^ k = 1) {S : Multiset G}
+    (hcard : Fintype.card G * (k - 1) + 1 ≤ S.card) :
+    HasLenProductOneSubseq k S := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk_pos
+  · exact ⟨0, Multiset.zero_le S, rfl, isProductOne_zero⟩
+  have hsum : ∑ g : G, S.count g = S.card := by
+    clear hcard
+    induction S using Multiset.induction with
+    | empty => simp
+    | @cons a s ih =>
+      have hcnt : ∑ g : G, (a ::ₘ s).count g = ∑ g : G, (s.count g + if g = a then 1 else 0) :=
+        Finset.sum_congr rfl fun g _ => by rw [Multiset.count_cons]
+      rw [hcnt, Finset.sum_add_distrib, ih, Multiset.card_cons]
+      have h1 : (∑ x : G, if x = a then 1 else 0) = 1 := by simp
+      omega
+  by_contra hnone
+  have hlt : ∀ g : G, S.count g ≤ k - 1 := by
+    intro g
+    by_contra hg
+    have hge : k ≤ S.count g := by omega
+    have hrep : Multiset.replicate k g ≤ S := by
+      rw [Multiset.le_iff_count]
+      intro x
+      by_cases hx : x = g
+      · subst hx
+        simpa using hge
+      · simp [Multiset.count_replicate, Ne.symm hx]
+    exact hnone ⟨Multiset.replicate k g, hrep, by simp,
+      isProductOne_replicate_of_pow_eq_one (hk g)⟩
+  have hle : ∑ g : G, S.count g ≤ ∑ _g : G, (k - 1) :=
+    Finset.sum_le_sum fun g _ => hlt g
+  rw [hsum, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hle
+  omega
+
+theorem forall_pow_eq_one_of_exists_len_productOne {k : ℕ}
+    (h : ∃ m : ℕ, ∀ S : Multiset G, S.card = m → HasLenProductOneSubseq k S) :
+    ∀ g : G, g ^ k = 1 := by
+  intro g
+  rcases h with ⟨m, hm⟩
+  rcases hm (Multiset.replicate m g) (by simp) with ⟨U, hUle, hUcard, L, hLU, hLprod⟩
+  have hLg : ∀ x ∈ L, x = g := fun x hx => by
+    have hxU : x ∈ U := hLU ▸ Multiset.mem_coe.mpr hx
+    exact (Multiset.mem_replicate.mp (Multiset.mem_of_le hUle hxU)).2
+  have hLrep : L = List.replicate L.length g := List.eq_replicate_iff.mpr ⟨rfl, hLg⟩
+  have hLlen : L.length = k := by
+    rw [← Multiset.coe_card, hLU, hUcard]
+  have hpow : L.prod = g ^ k := by
+    conv_lhs => rw [hLrep]
+    rw [List.prod_replicate, hLlen]
+  rw [← hpow, hLprod]
+
+theorem exists_len_productOne_iff_forall_pow_eq_one [Fintype G] {k : ℕ} :
+    (∃ m : ℕ, ∀ S : Multiset G, S.card = m → HasLenProductOneSubseq k S) ↔
+      ∀ g : G, g ^ k = 1 := by
+  classical
+  refine ⟨forall_pow_eq_one_of_exists_len_productOne, fun hk =>
+    ⟨Fintype.card G * (k - 1) + 1, fun S hS =>
+      exists_len_productOne_of_pow_eq_one hk (le_of_eq hS.symm)⟩⟩
+
 end SubsequencePredicates
 
 section Invariants
@@ -367,6 +436,55 @@ theorem card_le_sPrimeConst : Fintype.card G ≤ sPrimeConst G := by
   simp only [Multiset.card_replicate] at this
   omega
 
+/-- `s_k(G)`: the smallest `m` such that every multiset of `m` elements of `G` contains a
+product-one submultiset of size `k` (finite iff `∀ g : G, g ^ k = 1`). -/
+noncomputable def harborthConst (k : ℕ) (G : Type*) [Group G] [Fintype G] : ℕ :=
+  sInf {m : ℕ | ∀ S : Multiset G, S.card = m → HasLenProductOneSubseq k S}
+
+theorem harborthConst_spec_eq {k : ℕ} (hk : ∀ g : G, g ^ k = 1) {S : Multiset G}
+    (hcard : S.card = harborthConst k G) : HasLenProductOneSubseq k S := by
+  have hne : {m : ℕ | ∀ T : Multiset G, T.card = m → HasLenProductOneSubseq k T}.Nonempty := by
+    have ⟨m, hm⟩ := exists_len_productOne_iff_forall_pow_eq_one.mpr hk
+    exact ⟨m, hm⟩
+  exact Nat.sInf_mem hne S hcard
+
+theorem harborthConst_spec {k : ℕ} (hk : ∀ g : G, g ^ k = 1) {S : Multiset G}
+    (hcard : harborthConst k G ≤ S.card) : HasLenProductOneSubseq k S := by
+  obtain ⟨T, hT, hTc⟩ := multiset_exists_le_of_le_card S hcard
+  exact hasLenProductOneSubseq_mono hT (harborthConst_spec_eq hk hTc)
+
+theorem harborthConst_le_of_forall {k m : ℕ}
+    (hm : ∀ S : Multiset G, S.card = m → HasLenProductOneSubseq k S) :
+    harborthConst k G ≤ m :=
+  Nat.sInf_le hm
+
+theorem harborthConst_min {k m : ℕ} (hm : m < harborthConst k G) :
+    ∃ S : Multiset G, S.card = m ∧ ¬ HasLenProductOneSubseq k S := by
+  by_contra hnone
+  push Not at hnone
+  have hle : harborthConst k G ≤ m := harborthConst_le_of_forall hnone
+  omega
+
+@[simp] theorem harborthConst_zero (G : Type*) [Group G] [Fintype G] :
+    harborthConst 0 G = 0 := by
+  apply Nat.eq_zero_of_le_zero
+  exact harborthConst_le_of_forall fun S _ => ⟨0, Multiset.zero_le S, rfl, isProductOne_zero⟩
+
+theorem le_harborthConst {k : ℕ} (hk : ∀ g : G, g ^ k = 1) :
+    k ≤ harborthConst k G := by
+  by_contra hlt
+  have h := harborthConst_spec_eq hk (S := Multiset.replicate (harborthConst k G) (1 : G)) (by simp)
+  rcases h with ⟨T, hT, hTc, _⟩
+  have := Multiset.card_le_card hT
+  simp only [Multiset.card_replicate] at this
+  omega
+
+theorem harborthConst_card_eq_sPrimeConst (G : Type*) [Group G] [Fintype G] :
+    harborthConst (Fintype.card G) G = sPrimeConst G := by
+  apply le_antisymm
+  · exact harborthConst_le_of_forall fun _ hS => sPrimeConst_spec_eq hS
+  · exact sPrimeConst_le_of_forall fun _ hS => harborthConst_spec_eq (fun _ => pow_card_eq_one) hS
+
 end Invariants
 
 section LowerBounds
@@ -424,6 +542,67 @@ theorem sPrimeConst_ge (G : Type*) [Group G] [Fintype G] :
   by_contra hlt
   have hge : sPrimeConst G ≤ S.card := by omega
   exact hSnone (sPrimeConst_spec hge)
+
+theorem not_hasLenProductOne_of_productOneFree_add_replicate_one
+    {G : Type*} [Group G] {T : Multiset G} (hTfree : ¬ HasNonemptyProductOneSubseq T)
+    {k : ℕ} (hk : 1 ≤ k) :
+    ¬ HasLenProductOneSubseq k (T + Multiset.replicate (k - 1) 1) := by
+  classical
+  have h1T : (1 : G) ∉ T := fun hmem =>
+    hTfree ⟨{1}, Multiset.singleton_le.mpr hmem, Multiset.singleton_ne_zero 1,
+      isProductOne_singleton_one⟩
+  rintro ⟨U, hUle, hUcard, hUprod⟩
+  let U' : Multiset G := U.filter (· ≠ 1)
+  have hU'le : U' ≤ T := by
+    rw [Multiset.le_iff_count]
+    intro x
+    by_cases hx : x = 1
+    · subst hx
+      simp [U']
+    · have hxc := (Multiset.le_iff_count.mp hUle) x
+      simp only [Multiset.count_add, Multiset.count_replicate] at hxc
+      split_ifs at hxc with h1
+      · exact absurd h1.symm hx
+      · simpa [U', hx] using hxc
+  have hU1 : U.count (1 : G) ≤ k - 1 := by
+    have h1 := (Multiset.le_iff_count.mp hUle) 1
+    have hT0 : T.count (1 : G) = 0 := Multiset.count_eq_zero.mpr h1T
+    simpa [Multiset.count_add, hT0] using h1
+  have hU'ne : U' ≠ 0 := by
+    intro h0
+    have hsub : ∀ x ∈ U, x = (1 : G) := fun x hx => by
+      by_contra hx1
+      have : x ∈ U' := Multiset.mem_filter.mpr ⟨hx, hx1⟩
+      simp [h0] at this
+    have hsum : U.count (1 : G) = U.card := by
+      clear hU'le hU1 h0 hUcard hUprod h1T hTfree hUle hk
+      induction U using Multiset.induction with
+      | empty => simp
+      | @cons a s ih =>
+        have ha1 : a = 1 := hsub a (Multiset.mem_cons_self a s)
+        subst ha1
+        simp [ih fun y hy => hsub y (Multiset.mem_cons_of_mem hy)]
+    omega
+  exact hTfree ⟨U', hU'le, hU'ne, isProductOne_filter_ne_one.mpr hUprod⟩
+
+theorem harborthConst_ge (G : Type*) [Group G] [Fintype G] {k : ℕ}
+    (hk_pos : 1 ≤ k) (hk : ∀ g : G, g ^ k = 1) :
+    k + smallDavenport G ≤ harborthConst k G := by
+  obtain ⟨T, hTcard, hTfree⟩ := exists_productOneFree_of_card_smallDavenport (G := G)
+  let S : Multiset G := T + Multiset.replicate (k - 1) 1
+  have hScard : S.card = k + smallDavenport G - 1 := by
+    simp only [S, Multiset.card_add, Multiset.card_replicate, hTcard]
+    omega
+  have hSnone : ¬ HasLenProductOneSubseq k S :=
+    not_hasLenProductOne_of_productOneFree_add_replicate_one hTfree hk_pos
+  by_contra hlt
+  exact hSnone (harborthConst_spec hk (by omega))
+
+theorem harborthConst_eq_add_smallDavenport_of_le (G : Type*) [Group G] [Fintype G] {k : ℕ}
+    (hk_pos : 1 ≤ k) (hk : ∀ g : G, g ^ k = 1)
+    (hle : harborthConst k G ≤ k + smallDavenport G) :
+    harborthConst k G = k + smallDavenport G :=
+  le_antisymm hle (harborthConst_ge G hk_pos hk)
 
 theorem multiset_le_add_elim {α : Type*} [DecidableEq α] {U A B : Multiset α}
     (h : U ≤ A + B) : ∃ U₁ U₂, U = U₁ + U₂ ∧ U₁ ≤ A ∧ U₂ ≤ B := by

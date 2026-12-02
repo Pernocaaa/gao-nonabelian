@@ -575,6 +575,16 @@ theorem gao_of_divisor_length_bound {G : Type*} [Group G] [Fintype G]
   have hkr_pos : 0 < k * r := Nat.mul_pos hk_pos hr_pos
   omega
 
+/-- If `0 < k`, `k ∣ |G|`, `∀ g : G, g ^ k = 1`, and `s_k(G) ≤ k + d(G)`,
+then `SatisfiesGao G`. -/
+theorem gao_of_harborthConst_le {G : Type*} [Group G] [Fintype G]
+    {k : ℕ} (hk_pos : 0 < k) (hk_dvd : k ∣ Fintype.card G)
+    (hk_pow : ∀ g : G, g ^ k = 1)
+    (hsk : harborthConst k G ≤ k + smallDavenport G) :
+    SatisfiesGao G :=
+  gao_of_divisor_length_bound hk_pos hk_dvd fun _ hM =>
+    harborthConst_spec hk_pow (by omega)
+
 /-- If `N ⊴ G`, `SatisfiesGao N`, `SatisfiesGao (G ⧸ N)`, and
 `|G ⧸ N| * d(N) + d(G ⧸ N) ≤ d(G)`, then `SatisfiesGao G`. -/
 theorem gao_of_normal_quotient_lift {G : Type*} [Group G] [Fintype G]
@@ -1106,6 +1116,44 @@ theorem not_minimalUncoveredPair_of_max_count_le_three_of_card_le_two_mul_d {G :
     (hle : Fintype.card G ≤ 2 * smallDavenport G)
     (hmax3 : ∀ g : G, S.count g ≤ 3) : False :=
   not_minimalUncoveredPair_of_max_count_le_three_of_card_le_two_mul_d_add_two hmin (by omega) hmax3
+
+/-- A `MinimalUncoveredPair` satisfies Gao's target conclusion whenever `harborthConst k G ≤ k + d(G)`
+for some divisor `k` of `|G|` annihilating every element of `G`. -/
+theorem hasLenProductOneSubseq_of_minimalUncoveredPair_of_harborthConst_le {G : Type} [Group G]
+    [Fintype G] {S : Multiset G} (hmin : MinimalUncoveredPair G S)
+    {k : ℕ} (hk_pos : 0 < k) (hk_dvd : k ∣ Fintype.card G)
+    (hk_pow : ∀ g : G, g ^ k = 1)
+    (hsk : harborthConst k G ≤ k + smallDavenport G) :
+    HasLenProductOneSubseq (Fintype.card G) S := by
+  apply sPrimeConst_spec
+  rw [gao_of_harborthConst_le hk_pos hk_dvd hk_pow hsk, hmin.1.1]
+
+section MinimalProdLayersCollapse
+
+open scoped Pointwise
+
+/-- Layer product-set collapse for any uncovered `MinimalUncoveredPair` with `∀ g, S.count g ≤ 3`. -/
+theorem minimalUncoveredPair_prod_layers_collapse {G : Type} [Group G] [Fintype G]
+    [DecidableEq G] {S : Multiset G} (hmin : MinimalUncoveredPair G S)
+    (hmax3 : ∀ g : G, S.count g ≤ 3)
+    (hnone : ¬ HasLenProductOneSubseq (Fintype.card G) S) :
+    let A₁ : Finset G := S.toFinset
+    let A₂ : Finset G := Finset.univ.filter (fun x : G => 2 ≤ S.count x)
+    let A₃ : Finset G := Finset.univ.filter (fun x : G => S.count x = 3)
+    let t : ℕ := A₃.card - smallDavenport G
+    let P₁ : Finset G := distinctProdSet (A₁.card - 1) A₁
+    let Q₁ : Finset G := distinctProdSet (A₂.card - 1) A₂
+    let R₃ : Finset G := distinctProdSet (t + 2) A₃
+    1 ≤ t ∧
+    t + 3 ≤ R₃.card ∧
+    (P₁ * Q₁).card + t + 3 ≤ Fintype.card G ∧
+    (P₁ * Q₁).card + 3 ≤ P₁.card + Q₁.card ∧
+    2 * t + smallDavenport G + 3 ≤ Fintype.card G ∧
+    ∀ p₀ ∈ P₁, ∀ q₀ ∈ Q₁,
+      ¬ (∀ p ∈ P₁, ∀ q ∈ Q₁, p * q = p₀ * q₀ → p = p₀ ∧ q = q₀) :=
+  prod_layers_collapse_of_not_hasLenProductOne_max_count_le_three S hmin.1.1 hmax3 hnone
+
+end MinimalProdLayersCollapse
 
 /-- Every multiset `S` of cardinality `s(D_n) + |D_n| - 1` over `DihedralGroup n` with maximum
 multiplicity at most `3` contains a product-one submultiset of length `2 * n`. -/

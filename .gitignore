@@ -1,0 +1,18 @@
+# Lean / Lake build & dependencies
+.lake/
+*.olean
+*.ilean
+*.ir
+*.c
+*.trace
+
+# Verification run outputs
+verify/*.olean
+verify/*.ilean
+verify/*.ir
+verify/*.c
+verify/*.json
+
+# Local files
+paper/
+scripts/

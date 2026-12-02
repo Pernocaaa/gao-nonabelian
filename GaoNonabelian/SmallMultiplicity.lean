@@ -3066,4 +3066,91 @@ theorem gao_of_max_count_le_three_of_card_three_le_add_slack {G : Type*} [Group 
       omega
     exact slack_poly_of_case_slack ht'_pos hd_lo ha1_lo hna
 
+section ProdLayersCollapse
+
+open scoped Pointwise
+
+/-- For a critical-length multiset `S` with `∀ g, S.count g ≤ 3` and no length-`|G|`
+product-one submultiset, setting `A₁, A₂, A₃` to the multiplicity layers and
+`t = |A₃| - d(G)` (automatically `≥ 1`), the restricted product sets
+`P₁ = Π_{|A₁|-1}(A₁)`, `Q₁ = Π_{|A₂|-1}(A₂)`, and `R₃ = Π_{t+2}(A₃)` satisfy
+`t + 3 ≤ |R₃|`, `|P₁ * Q₁| + t + 3 ≤ |G|`, `|P₁ * Q₁| + 3 ≤ |P₁| + |Q₁|`,
+`2 * t + d(G) + 3 ≤ |G|`, and no element of `P₁ * Q₁` has a unique representation. -/
+theorem prod_layers_collapse_of_not_hasLenProductOne_max_count_le_three
+    {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+    (S : Multiset G) (hlen : S.card = sConst G + Fintype.card G - 1)
+    (hcnt : ∀ g : G, S.count g ≤ 3)
+    (hnone : ¬ HasLenProductOneSubseq (Fintype.card G) S) :
+    let A₁ : Finset G := S.toFinset
+    let A₂ : Finset G := Finset.univ.filter (fun x : G => 2 ≤ S.count x)
+    let A₃ : Finset G := Finset.univ.filter (fun x : G => S.count x = 3)
+    let t : ℕ := A₃.card - smallDavenport G
+    let P₁ : Finset G := distinctProdSet (A₁.card - 1) A₁
+    let Q₁ : Finset G := distinctProdSet (A₂.card - 1) A₂
+    let R₃ : Finset G := distinctProdSet (t + 2) A₃
+    1 ≤ t ∧
+    t + 3 ≤ R₃.card ∧
+    (P₁ * Q₁).card + t + 3 ≤ Fintype.card G ∧
+    (P₁ * Q₁).card + 3 ≤ P₁.card + Q₁.card ∧
+    2 * t + smallDavenport G + 3 ≤ Fintype.card G ∧
+    ∀ p₀ ∈ P₁, ∀ q₀ ∈ Q₁,
+      ¬ (∀ p ∈ P₁, ∀ q ∈ Q₁, p * q = p₀ * q₀ → p = p₀ ∧ q = q₀) := by
+  intro A₁ A₂ A₃ t P₁ Q₁ R₃
+  have hcard6 : 6 ≤ Fintype.card G := by
+    by_contra hlt
+    exact hnone (gao_of_comm_le_five (comm_of_card_le_five (by omega)) S hlen)
+  have hd3 : 3 ≤ smallDavenport G := three_le_smallDavenport_of_six_le_card G hcard6
+  have hA₃_gt : smallDavenport G < A₃.card := by
+    by_contra hle
+    exact hnone (gao_of_max_count_le_three_of_card_three_le_d S hlen hcnt (not_lt.mp hle))
+  have ht1 : 1 ≤ t := by dsimp [t]; omega
+  obtain ⟨hsplit, hA32, hA21⟩ := sum_split_layers_three S hcnt
+  have hcard_sum := card_sum_layers_three S hlen hcnt
+  change A₁.card + A₂.card + A₃.card = Fintype.card G + smallDavenport G at hcard_sum
+  have hA32_card : A₃.card ≤ A₂.card := Finset.card_le_card hA32
+  have hA21_card : A₂.card ≤ A₁.card := Finset.card_le_card hA21
+  have hP₁ : A₁.card ≤ P₁.card :=
+    card_distinctProdSet_ge_of_four_le A₁ (by omega) le_rfl
+  have hQ₁ : A₂.card ≤ Q₁.card :=
+    card_distinctProdSet_ge_of_four_le A₂ (by omega) le_rfl
+  have hR₃ : t + 3 ≤ R₃.card := by
+    have h := card_distinctProdSet_ge_of_four_le A₃ (m := t + 3) (by omega) (by dsimp [t]; omega)
+    simpa [R₃] using h
+  have hdisj : Disjoint (P₁ * Q₁) (R₃.image Inv.inv) := by
+    rw [Finset.disjoint_left]
+    intro x hx1 hx2
+    rcases Finset.mem_mul.mp hx1 with ⟨p₁, hp₁, q₁, hq₁, hpq⟩
+    rcases Finset.mem_image.mp hx2 with ⟨r₃, hr₃, hrx⟩
+    rcases mem_distinctProdSet.mp hr₃ with ⟨L₃, hL₃nd, hL₃A, hL₃len, hL₃prod⟩
+    have hprod : p₁ * q₁ * L₃.prod = 1 := by
+      rw [hpq, ← hrx, hL₃prod, inv_mul_cancel]
+    have hsub := hasLenProductOneSubseq_of_distinctProdSet_mul_eq_one hsplit.le
+      hp₁ hq₁ hL₃nd hL₃A hprod
+    have hlen_eq : A₁.card - 1 + (A₂.card - 1) + L₃.length = Fintype.card G := by
+      dsimp [t] at hL₃len
+      omega
+    exact hnone (hlen_eq ▸ hsub)
+  have hunion : (P₁ * Q₁).card + (R₃.image Inv.inv).card ≤ Fintype.card G := by
+    rw [← Finset.card_union_of_disjoint hdisj]
+    exact Finset.card_le_univ _
+  have hR₃_inv : (R₃.image Inv.inv).card = R₃.card :=
+    Finset.card_image_of_injective _ inv_injective
+  have hPQ_bound : (P₁ * Q₁).card + t + 3 ≤ Fintype.card G := by omega
+  have hPQ_collapse : (P₁ * Q₁).card + 3 ≤ P₁.card + Q₁.card := by omega
+  have h2t : 2 * t + smallDavenport G + 3 ≤ Fintype.card G := by
+    obtain ⟨q₀, hq₀⟩ := Finset.card_pos.mp (by omega : 0 < Q₁.card)
+    have hP₁_le : P₁.card ≤ (P₁ * Q₁).card := by
+      rw [← Finset.card_image_of_injective P₁ (mul_left_injective q₀)]
+      exact Finset.card_le_card fun x hx => by
+        rcases Finset.mem_image.mp hx with ⟨p, hp, rfl⟩
+        exact Finset.mem_mul.mpr ⟨p, hp, q₀, hq₀, rfl⟩
+    dsimp [t] at hPQ_bound ⊢
+    omega
+  refine ⟨ht1, hR₃, hPQ_bound, hPQ_collapse, h2t, ?_⟩
+  intro p₀ hp₀ q₀ hq₀ huniq
+  have hkemp := kemperman_nonabelian P₁ Q₁ hp₀ hq₀ huniq
+  omega
+
+end ProdLayersCollapse
+
 end GaoNonabelian

@@ -1746,6 +1746,25 @@ theorem sPrimeConst_A4 : sPrimeConst A4 = 16 := by
     rw [sConst_A4, card_A4] at hge
     exact hge
 
+theorem a4_pow_six (g : A4) : g ^ 6 = 1 := by
+  rcases a4_trichotomy g with ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · rw [show (6 : ℕ) = 2 * 3 from rfl, pow_mul, sq, v4_mul_self, one_pow]
+  · have h3 : c1Elem i ^ 3 = 1 := by simpa [pow_three, mul_assoc] using c1_cube i
+    rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, h3, one_pow]
+  · have h3 : c2Elem i ^ 3 = 1 := by
+      have hc : (c1Elem i) ^ 3 = 1 := by simpa [pow_three, mul_assoc] using c1_cube i
+      calc c2Elem i ^ 3 = ((c1Elem i)⁻¹) ^ 3 := rfl
+        _ = (c1Elem i ^ 3)⁻¹ := by rw [inv_pow]
+        _ = 1 := by rw [hc, inv_one]
+    rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, h3, one_pow]
+
+theorem harborthConst_six_A4 : harborthConst 6 A4 = 10 := by
+  apply le_antisymm
+  · exact harborthConst_le_of_forall s6_A4
+  · have hge := harborthConst_ge A4 (k := 6) (by decide) a4_pow_six
+    rw [smallDavenport_A4] at hge
+    exact hge
+
 theorem gao_theorem_A4 : sPrimeConst A4 = sConst A4 + Fintype.card A4 - 1 := by
   rw [sPrimeConst_A4, sConst_A4, card_A4]
 

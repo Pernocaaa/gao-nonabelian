@@ -1976,6 +1976,22 @@ theorem card_distinctProdSet_pred_ge_sub_one {G : Type u} [Group G] [DecidableEq
     exact h2
   · exact (Nat.sub_le _ _).trans (card_distinctProdSet_pred_ge A hpos hnot)
 
+/-- For any `A : Finset G` and `4 ≤ m ≤ |A|`, `m ≤ |Π_{m-1}(A)|` because every `m`-subset
+of `A` avoids `D₃`-triples. -/
+theorem card_distinctProdSet_ge_of_four_le {G : Type u} [Group G] [DecidableEq G]
+    (A : Finset G) {m : ℕ} (hm4 : 4 ≤ m) (hmA : m ≤ A.card) :
+    m ≤ (distinctProdSet (m - 1) A).card := by
+  obtain ⟨B, hBA, hBm⟩ := Finset.exists_subset_card_eq hmA
+  have hnot : ¬ IsD3Triple B := by
+    rintro ⟨a, h, hh1, hh3, _, heq⟩
+    have hd := d3_distinct a hh1 hh3
+    have hcard : B.card = 3 := by
+      rw [heq, Finset.card_insert_of_notMem (by simp [hd.1, hd.2.1]), Finset.card_pair hd.2.2]
+    omega
+  have hB := card_distinctProdSet_pred_ge B (by omega) hnot
+  rw [hBm] at hB
+  exact hB.trans (Finset.card_le_card (distinctProdSet_mono hBA))
+
 end DistinctProdPredBound
 
 end GaoNonabelian
